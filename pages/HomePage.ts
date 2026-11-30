@@ -47,6 +47,11 @@ export class HomePage {
     return this.page.locator('.card', { hasText: name });
   }
 
+  // Helper 4: Open a specific product from the catalog
+  async openProduct(name: string) {
+    await this.productCardByName(name).click();
+  }
+
   // Helper 2: Get the "Out of stock" badge inside that specific product card
   outOfStockBadgeForProduct(name: string): Locator {
     return this.productCardByName(name).locator('[data-test="out-of-stock"]');
