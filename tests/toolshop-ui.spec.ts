@@ -1,27 +1,31 @@
 import { test, expect } from '@playwright/test';
+import { HomePage } from '../pages/HomePage';
 
-test('home page displays the expected title', async ({ page }) => {
-  await page.goto('https://practicesoftwaretesting.com');
-  await expect(page).toHaveTitle('Practice Software Testing - Toolshop - v5.0');
-});
+test.describe('Toolshop UI Smoke Tests', () => {
+  test('home page displays the expected title', async ({ page }) => {
+    const homePage = new HomePage(page);
+    await homePage.goto();
 
-test('searching for "pliers" returns pliers products', async ({ page }) => {
-  await page.goto('https://practicesoftwaretesting.com');
+    await expect(page).toHaveTitle('Practice Software Testing - Toolshop - v5.0');
+  });
 
-  await page.getByRole('textbox', { name: 'Search' }).fill('pliers');
-  await page.getByRole('button', { name: 'Search' }).click();
+  test('searching for "pliers" returns only matching pliers products', async ({ page }) => {
+    const homePage = new HomePage(page);
+    await homePage.goto();
+    await homePage.searchFor('pliers');
 
-  await expect(page.getByRole('heading', { name: 'Searched for: pliers' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 5, name: /pliers/i }).first()).toBeVisible();
-});
+    await expect(page.getByRole('heading', { name: 'Searched for: pliers' })).toBeVisible();
+    await expect(homePage.productNames).not.toHaveCount(0);
+    await expect(homePage.productNames.filter({ hasNotText: /plier/i })).toHaveCount(0);
+  });
 
-test('invalid login is rejected with "Invalid email or password"', async ({ page }) => {
-  await page.goto('https://practicesoftwaretesting.com');
+  test('invalid login is rejected with "Invalid email or password"', async ({ page }) => {
+    await page.goto('https://practicesoftwaretesting.com/auth/login');
 
-  await page.getByRole('link', { name: 'Sign in' }).click();
-  await page.getByRole('textbox', { name: 'Email address' }).fill('wrong.user@example.com');
-  await page.getByRole('textbox', { name: 'Password' }).fill('WrongPassword123!');
-  await page.getByRole('button', { name: 'Login' }).click();
+    await page.getByLabel('Email address').fill('wrong.user@example.com');
+    await page.getByPlaceholder('Your password').fill('WrongPassword123!');
+    await page.getByRole('button', { name: 'Login' }).click();
 
-  await expect(page.getByText('Invalid email or password')).toBeVisible();
+    await expect(page.getByText('Invalid email or password')).toBeVisible();
+  });
 });
