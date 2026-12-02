@@ -17,8 +17,7 @@ test('add Combination Pliers with quantity 2 to the cart', async ({ page }) => {
 
   await productPage.addToCartQuantity(2);
   await expect(productPage.cartAlert).toBeVisible();
-  await expect(productPage.cartBadge).toContainText('2');
-
+  await expect(productPage.cartBadge).toHaveText('2');
   await productPage.openCart();
   await expect(page).toHaveURL(/\/checkout$/);
 

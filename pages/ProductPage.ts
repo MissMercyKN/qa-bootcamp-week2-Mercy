@@ -17,7 +17,7 @@ export class ProductPage {
     this.decreaseQuantity = page.getByRole('button', { name: 'Decrease quantity' });
     this.addToCart = page.getByRole('button', { name: 'Add to cart' });
     this.cartLink = page.getByRole('link', { name: /cart/i });
-    this.cartBadge = this.cartLink;
+        this.cartBadge = page.locator('[data-test="cart-quantity"]');
     this.cartAlert = page.getByText('Product added to shopping cart.');
   }
 
